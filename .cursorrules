@@ -1,0 +1,34 @@
+# Moteur de Jeu Web — Cursor Rules
+# Format legacy (.cursorrules). Les règles canoniques sont dans .cursor/rules/
+
+## Stack
+- Vanilla JS ES Modules uniquement, Canvas 2D API
+- Zéro dépendance externe, zéro bundler
+
+## Architecture : ECS Léger
+- Entity  → conteneur d'ID + composants (dict)
+- Component → objet de données pur, pas de logique
+- System → fonction (world, dt) qui itère sur world.query(...)
+
+## Game Loop
+- requestAnimationFrame + fixed timestep 60 Hz
+- Accumulateur delta-time : while (accumulator >= FIXED_DELTA) { update(dt); }
+- dt transmis en secondes aux systems
+
+## Modules
+- engine/ecs.js      → World, Entity
+- engine/physics.js  → AABB, déplacement
+- engine/renderer.js → Canvas 2D layers
+- engine/input.js    → clavier/souris état binaire
+- engine/camera.js   → viewport, offset, zoom
+- game/entities/     → factories d'entités
+- game/levels/       → définition et chargement niveaux
+
+## Conventions
+- camelCase : variables et fonctions
+- PascalCase : classes
+- SCREAMING_SNAKE_CASE : constantes globales
+
+## Règle absolue
+- Zéro import de fichier image ou audio externe
+- Rendu procédural Canvas uniquement

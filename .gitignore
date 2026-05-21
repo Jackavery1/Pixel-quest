@@ -1,0 +1,15 @@
+# Système
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Éditeurs / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Outils optionnels (si vous ajoutez un bundler ou npm plus tard)
+node_modules/
+dist/
+.cache/

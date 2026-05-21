@@ -1,0 +1,66 @@
+---
+description: Architecture ECS et game loop pour le moteur de jeu web vanilla JS
+alwaysApply: true
+---
+
+# Architecture Moteur de Jeu Web
+
+## Stack
+- Vanilla JS (ES Modules) uniquement — zéro dépendance externe
+- Canvas 2D API pour le rendu
+
+## ECS Léger (Entity-Component-System)
+- **Entity** : conteneur d'ID + dictionnaire de composants
+- **Component** : objet de données pur, sans logique
+- **System** : fonction `(world, dt)` qui opère sur des entités filtrées par composants
+
+```js
+// Modèle Entity
+class Entity {
+  constructor(id) { this.id = id; this.components = {}; }
+  add(name, data) { this.components[name] = data; return this; }
+  get(name)       { return this.components[name]; }
+  has(...names)   { return names.every(n => n in this.components); }
+}
+
+// Modèle System
+export function exampleSystem(world, dt) {
+  for (const entity of world.query('position', 'velocity')) {
+    const pos = entity.get('position');
+    const vel = entity.get('velocity');
+    pos.x += vel.x * dt;
+    pos.y += vel.y * dt;
+  }
+}
+```
+
+## Game Loop — Fixed Timestep 60 Hz
+
+```js
+const FIXED_DELTA = 1000 / 60; // ms par tick
+let accumulator = 0;
+let lastTime = 0;
+
+function loop(timestamp) {
+  accumulator += timestamp - lastTime;
+  lastTime = timestamp;
+  while (accumulator >= FIXED_DELTA) {
+    update(FIXED_DELTA / 1000); // dt en secondes
+    accumulator -= FIXED_DELTA;
+  }
+  render();
+  requestAnimationFrame(loop);
+}
+```
+
+## Modules
+
+| Chemin              | Rôle                                    |
+|---------------------|-----------------------------------------|
+| `engine/ecs.js`     | World, Entity, requêtes par composants  |
+| `engine/physics.js` | Déplacement, collisions AABB            |
+| `engine/renderer.js`| Couches de rendu Canvas 2D              |
+| `engine/input.js`   | Clavier & souris, état binaire          |
+| `engine/camera.js`  | Viewport, offset, zoom                  |
+| `game/entities/`    | Factories d'entités métier              |
+| `game/levels/`      | Définition et chargement des niveaux    |

@@ -1,0 +1,51 @@
+---
+description: Conventions de nommage et règles absolues pour le moteur de jeu web
+globs: "**/*.js"
+alwaysApply: false
+---
+
+# Conventions de Code
+
+## Nommage
+
+| Catégorie           | Style                 | Exemple              |
+|---------------------|-----------------------|----------------------|
+| Variables/fonctions | `camelCase`           | `playerSpeed`        |
+| Classes             | `PascalCase`          | `PhysicsSystem`      |
+| Constantes globales | `SCREAMING_SNAKE_CASE`| `MAX_ENTITIES`       |
+
+## Règle absolue — Zéro asset externe
+
+```js
+// ❌ INTERDIT — import de fichier image ou audio
+import sprite from './assets/hero.png';
+const sfx = new Audio('./assets/jump.ogg');
+
+// ✅ AUTORISÉ — dessin procédural sur Canvas
+ctx.fillStyle = '#4af';
+ctx.fillRect(entity.x, entity.y, entity.w, entity.h);
+
+// ✅ AUTORISÉ — Image chargée dynamiquement si indispensable
+const img = new Image();
+img.src = 'data:image/png;base64,...'; // data URI inline uniquement
+```
+
+## Structure d'un System
+
+```js
+// Un system = une fonction pure (world, dt) → void
+export function physicsSystem(world, dt) {
+  for (const entity of world.query('position', 'velocity')) {
+    const pos = entity.get('position');
+    const vel = entity.get('velocity');
+    pos.x += vel.x * dt;
+    pos.y += vel.y * dt;
+  }
+}
+```
+
+## Règles supplémentaires
+- Chaque fichier exporte une seule responsabilité
+- Pas de variable globale en dehors de `main.js`
+- Les composants sont des objets litéraux simples : `{ x: 0, y: 0 }`
+- Pas de commentaire qui paraphrase le code
